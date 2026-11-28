@@ -1,3 +1,9 @@
+const EVENTI_CSV_URL =
+  "https://docs.google.com/spreadsheets/d/e/2PACX-1vR-S0Dj0E1k60z7GRdnCy3XWgV9hCkePwDAdNnjKCI6J2U5qdqg8-Q2rBCs7iE2TqZXSBKExnJC8vva/pub?gid=119172817&single=true&output=csv";
+
+const SEDI_CSV_URL =
+  "https://docs.google.com/spreadsheets/d/e/2PACX-1vR-S0Dj0E1k60z7GRdnCy3XWgV9hCkePwDAdNnjKCI6J2U5qdqg8-Q2rBCs7iE2TqZXSBKExnJC8vva/pub?gid=1385921975&single=true&output=csv";
+
 const statusMessage = document.querySelector("#event-status");
 const eventGrid = document.querySelector("#event-grid");
 
@@ -51,20 +57,32 @@ function renderEvent(event, venueName) {
   eventGrid.appendChild(card);
 }
 
+async function readCsv(url) {
+  const response = await fetch(url);
+
+  if (!response.ok) {
+    throw new Error("Impossibile leggere i dati CSV.");
+  }
+
+  const csvText = await response.text();
+  const result = Papa.parse(csvText, {
+    header: true,
+    skipEmptyLines: true,
+    dynamicTyping: false
+  });
+
+  if (result.errors.length) {
+    throw new Error("Impossibile interpretare i dati CSV.");
+  }
+
+  return result.data;
+}
+
 async function loadEvents() {
   try {
-    const [eventsResponse, venuesResponse] = await Promise.all([
-      fetch("dati/eventi.json"),
-      fetch("dati/sedi.json")
-    ]);
-
-    if (!eventsResponse.ok || !venuesResponse.ok) {
-      throw new Error("Impossibile leggere i file dei dati.");
-    }
-
     const [events, venues] = await Promise.all([
-      eventsResponse.json(),
-      venuesResponse.json()
+      readCsv(EVENTI_CSV_URL),
+      readCsv(SEDI_CSV_URL)
     ]);
 
     if (!events.length) {
