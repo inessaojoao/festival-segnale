@@ -1,8 +1,5 @@
-const EVENTI_CSV_URL =
-  "https://docs.google.com/spreadsheets/d/e/2PACX-1vR-S0Dj0E1k60z7GRdnCy3XWgV9hCkePwDAdNnjKCI6J2U5qdqg8-Q2rBCs7iE2TqZXSBKExnJC8vva/pub?gid=119172817&single=true&output=csv";
-
-const SEDI_CSV_URL =
-  "https://docs.google.com/spreadsheets/d/e/2PACX-1vR-S0Dj0E1k60z7GRdnCy3XWgV9hCkePwDAdNnjKCI6J2U5qdqg8-Q2rBCs7iE2TqZXSBKExnJC8vva/pub?gid=1385921975&single=true&output=csv";
+const SUPABASE_URL = "https://yonmiqyqnemwwgwvvfcg.supabase.co";
+const SUPABASE_KEY = "sb_publishable_9UJoHJuXdQhroZRHOEKAzg_6hGYT3vo";
 
 const statusMessage = document.querySelector("#event-status");
 const eventGrid = document.querySelector("#event-grid");
@@ -57,32 +54,25 @@ function renderEvent(event, venueName) {
   eventGrid.appendChild(card);
 }
 
-async function readCsv(url) {
-  const response = await fetch(url);
-
-  if (!response.ok) {
-    throw new Error("Impossibile leggere i dati CSV.");
-  }
-
-  const csvText = await response.text();
-  const result = Papa.parse(csvText, {
-    header: true,
-    skipEmptyLines: true,
-    dynamicTyping: false
-  });
-
-  if (result.errors.length) {
-    throw new Error("Impossibile interpretare i dati CSV.");
-  }
-
-  return result.data;
-}
-
 async function loadEvents() {
   try {
+    const headers = { apikey: SUPABASE_KEY };
+
+    const [eventsResponse, venuesResponse] = await Promise.all([
+      fetch(`${SUPABASE_URL}/rest/v1/eventi?select=*`, { headers }),
+      fetch(`${SUPABASE_URL}/rest/v1/sedi?select=*`, { headers })
+    ]);
+
+    if (!eventsResponse.ok) {
+      throw new Error(`Eventi: ${eventsResponse.status} ${await eventsResponse.text()}`);
+    }
+    if (!venuesResponse.ok) {
+      throw new Error(`Sedi: ${venuesResponse.status} ${await venuesResponse.text()}`);
+    }
+
     const [events, venues] = await Promise.all([
-      readCsv(EVENTI_CSV_URL),
-      readCsv(SEDI_CSV_URL)
+      eventsResponse.json(),
+      venuesResponse.json()
     ]);
 
     if (!events.length) {
@@ -90,10 +80,10 @@ async function loadEvents() {
       return;
     }
 
-    const venuesById = new Map(venues.map(venue => [venue.id, venue]));
+    const venuesById = new Map(venues.map(venue => [String(venue.id), venue]));
 
     for (const event of events) {
-      const venue = venuesById.get(event.sede_id);
+      const venue = venuesById.get(String(event.sede_id));
       renderEvent(event, venue ? venue.nome : "Sede da definire");
     }
 

@@ -39,7 +39,7 @@ The file of requisite-nuova-consegna-18 is refering to a .md file with no errors
 
 ##Session 9
 
-I need you to create me tow files csv. One is eventi.csv that is created from eventi.json, here is the file: 
+I need you to create me two files csv. One is eventi.csv that is created from eventi.json, here is the file: 
 And another one called sedi.csv from sedi.json, here is the file: 
 
 Here is my programma.html and my programma.js. Can you help me change it so it fits the googgle spreadsheet i did with the two csv files? 
@@ -49,3 +49,11 @@ Now I need to add a part in my home page called the news. Here is the pdf the te
 I already changed that but the news are not appearing when I use the live preview. Can you help me? 
 
 I replace the YOURGID with the url for the news spreadsheet? this one? docs.google.com/spreadsheets/d/e/2PACX-1vR-S0Dj0E1k60z7GRdnCy3XWgV9hCkePwDAdNnjKCI6J2U5qdqg8-Q2rBCs7iE2TqZXSBKExnJC8vva/pub?gid=1888209346&single=true&output=csv
+
+##Session 10
+
+I created a Supabase for sedi and eventi. How can I change the link in programma.html so it rules the supabase intead of the google sheet?
+
+Its not working, here is my programme.html so you can see if there is any mistake. 
+
+It still gives error when I open the website, its not working. Here is my programma.js. 
